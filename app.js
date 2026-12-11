@@ -1208,7 +1208,7 @@
   function loadHistory() {
     const files = PAGE_FILES.slice();
     tasks().forEach(function (t) { if (t.file && files.indexOf(t.file) === -1) files.push(t.file); });
-    return gh.history(files).then(function (h) { state.history = h; }).catch(function () { /* keep what is shown */ });
+    return gh.changes(files).then(function (h) { state.history = h; }).catch(function () { /* keep what is shown */ });
   }
 
   const landingEl = document.getElementById('landing');

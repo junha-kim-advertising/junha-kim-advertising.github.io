@@ -56,14 +56,14 @@ window.Site = window.Site || {};
   function handleReturn() {
     const hash = window.location.hash || '';
     if (hash === '#signin-error') {
-      history.replaceState(null, '', window.location.pathname + window.location.search + (load('sessionStorage', AFTER_KEY) || '#home'));
+      window.history.replaceState(null, '', window.location.pathname + window.location.search + (load('sessionStorage', AFTER_KEY) || '#home'));
       return Promise.resolve({ error: 'Sign-in was cancelled or did not finish. Try again.' });
     }
     if (hash.indexOf('#signin=') !== 0) return Promise.resolve({});
     let payload = null;
     try { payload = JSON.parse(atob(decodeURIComponent(hash.slice(8)))); } catch (e) { payload = null; }
     const after = load('sessionStorage', AFTER_KEY) || '#home';
-    history.replaceState(null, '', window.location.pathname + window.location.search + after);
+    window.history.replaceState(null, '', window.location.pathname + window.location.search + after);
     if (!payload || !payload.token || payload.nonce !== load('sessionStorage', NONCE_KEY)) {
       return Promise.resolve({ error: 'Sign-in could not be confirmed. Try again.' });
     }
@@ -159,7 +159,7 @@ window.Site = window.Site || {};
 
   // Every saved change with who made it and which pages it touched, the frozen copies, and the file list,
   // in one request. files: the pages to follow, for example ['home.md', 'week09.md'].
-  function history(files) {
+  function changes(files) {
     const fields = 'oid messageHeadline authoredDate author { name user { login } }';
     const parts = files.map(function (f, i) { return 'f' + i + ': history(first: 100, path: ' + JSON.stringify(f) + ') { nodes { ' + fields + ' } }'; });
     const query = 'query($o: String!, $r: String!) { repository(owner: $o, name: $r) { ' +
@@ -294,7 +294,7 @@ window.Site = window.Site || {};
   Site.gh = {
     configure: configure, available: available, signedIn: signedIn, user: user, signIn: signIn, signOut: signOut,
     handleReturn: handleReturn, request: request, permissions: permissions, readFile: readFile, saveFiles: saveFiles,
-    repoDetails: repoDetails, myRepos: myRepos, readBlob: readBlob, graphql: graphql, history: history,
+    repoDetails: repoDetails, myRepos: myRepos, readBlob: readBlob, graphql: graphql, changes: changes,
     openChanges: openChanges, commit: commit, issues: issues, issueComments: issueComments, createIssue: createIssue,
     updateIssue: updateIssue, addComment: addComment, editComment: editComment, deleteComment: deleteComment,
     encode64: encode64, decode64: decode64, ApiError: ApiError
