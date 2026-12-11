@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pitch deck</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css">
+  <style>
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #fff; }
+    .reveal { width: 100%; height: 100%; }
+    .reveal h1, .reveal h2, .reveal h3 { text-transform: none; color: #1f2328; }
+    .reveal h1 { font-size: 2.2em; }
+    .reveal h2 { font-size: 1.5em; border-bottom: 4px solid #cc0033; display: inline-block; padding-bottom: 6px; }
+    .reveal p, .reveal li { font-size: 0.85em; line-height: 1.4; }
+    .reveal table { font-size: 0.62em; margin: 0 auto; }
+    .reveal table th { background: #f6f8fa; }
+    .reveal table th, .reveal table td { border: 1px solid #d8dee4; padding: 0.4em 0.6em; }
+    .reveal img { max-height: 60vh; }
+    .reveal .slide-number { font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="reveal"><div class="slides" id="slides"></div></div>
+  <script src="marked.umd.js"></script>
+  <script src="purify.min.js"></script>
+  <script src="github.js?v=1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var embedded = params.get('embedded') === 'true';
+      var team = (params.get('team') || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
+      var slidesEl = document.getElementById('slides');
+      var gh = window.Site.gh;
+      // Pictures in the deck load from the team's repository through the presenter's sign-in.
+      DOMPurify.addHook('afterSanitizeAttributes', function (node) {
+        if (node.tagName !== 'IMG') return;
+        var src = node.getAttribute('src') || '';
+        if (src && !/^(https?:|data:|blob:)/i.test(src)) { node.setAttribute('data-repo-src', src.replace(/^\.\//, '')); node.removeAttribute('src'); }
+      });
+      function clean(markdown) { return DOMPurify.sanitize(marked.parse(markdown)); }
+      function show(text) {
+        text.replace(/\r\n/g, '\n').split(/\n---\n/).forEach(function (block) {
+          var parts = block.split(/^Note:/m);
+          var section = document.createElement('section');
+          section.innerHTML = clean(parts[0]);
+          if (parts.length > 1) {
+            var aside = document.createElement('aside');
+            aside.className = 'notes';
+            aside.innerHTML = clean(parts.slice(1).join('Note:'));
+            section.appendChild(aside);
+          }
+          slidesEl.appendChild(section);
+        });
+        slidesEl.querySelectorAll('img[data-repo-src]').forEach(function (img) {
+          gh.readBlob(img.getAttribute('data-repo-src')).then(function (blob) { img.src = URL.createObjectURL(blob); }).catch(function () { /* leave empty */ });
+        });
+        Reveal.initialize({ hash: !embedded, slideNumber: true, controls: true, progress: true, plugins: [RevealNotes] });
+      }
+      fetch('site.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (site) {
+        gh.configure({ owner: site.org || '', repo: team, authUrl: site.auth_url || '' });
+        if (!team || !gh.signedIn()) return show('# Sign in on the course site first\n\nOpen the team site, sign in, then click Present the deck again.');
+        return Promise.all([gh.readFile('course.json'), gh.readFile('deck.md')]).then(function (files) {
+          try {
+            var c = JSON.parse(files[0] ? files[0].text : '{}');
+            var color = (c.course && c.course.accent_color) || site.accent_color;
+            if (/^#[0-9a-f]{6}$/i.test(color || '')) document.head.insertAdjacentHTML('beforeend', '<style>.reveal h2 { border-bottom-color: ' + color + '; }</style>');
+          } catch (e) { /* default color */ }
+          show(files[1] ? files[1].text : '# The deck has not been started yet');
+        });
+      }).catch(function () { show('# The deck could not be loaded\n\nCheck that you are signed in, then try again.'); });
+    })();
+  </script>
+</body>
+</html>

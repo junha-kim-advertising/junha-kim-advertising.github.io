@@ -1,0 +1,12 @@
+{
+  "org": "junha-kim-advertising",
+  "course_title": "Introduction to Advertising",
+  "instructor": "junha-kim-marketing",
+  "instructor_display": "Prof. Kim",
+  "auth_url": "https://team-sites-sign-in.themera.workers.dev",
+  "accent_color": "",
+  "template_repo": "team-site-template",
+  "admin_repo": "course-admin",
+  "records_repo": "course-records",
+  "site_repo": "junha-kim-advertising.github.io"
+}

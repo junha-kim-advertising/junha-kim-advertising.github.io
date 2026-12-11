@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Team sites</title>
+  <link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+  <div id="landing" class="landing" hidden></div>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-course" id="course-title">Agency Project</div>
+        <div class="brand-team" id="team-name">Team site</div>
+        <div class="brand-meta" id="team-meta"></div>
+      </div>
+      <nav id="nav" aria-label="Site sections"></nav>
+      <div id="account" class="account"></div>
+    </aside>
+    <main>
+      <div id="page-head" class="page-head" hidden></div>
+      <article id="content" class="content"><p class="muted">Loading...</p></article>
+      <footer id="page-tools" class="page-tools"></footer>
+    </main>
+  </div>
+  <button type="button" id="selection-comment" class="selection-comment" hidden>Comment on selected text</button>
+  <div class="modal-back" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head"><h2 id="modal-title"></h2><button type="button" class="modal-close" id="modal-close" aria-label="Close">&times;</button></div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script src="marked.umd.js"></script>
+  <script src="purify.min.js"></script>
+  <script src="github.js?v=4"></script>
+  <script src="editor.js?v=4"></script>
+  <script src="app.js?v=4"></script>
+</body>
+</html>
