@@ -55,9 +55,11 @@ window.Site = window.Site || {};
   // Called once at start. Finishes a sign-in if the address carries one. Returns the page to show next.
   function handleReturn() {
     const hash = window.location.hash || '';
-    if (hash === '#signin-error') {
+    if (hash.indexOf('#signin-error') === 0) {
+      const code = decodeURIComponent(hash.split('=')[1] || '').replace(/[^a-z_]/gi, '');
       window.history.replaceState(null, '', window.location.pathname + window.location.search + (load('sessionStorage', AFTER_KEY) || '#home'));
-      return Promise.resolve({ error: 'Sign-in was cancelled or did not finish. Try again.' });
+      const why = { access_denied: 'Sign-in was cancelled.', cancelled: 'Sign-in was cancelled.', incorrect_client_credentials: 'The course sign-in is not set up correctly. Tell your instructor.' }[code];
+      return Promise.resolve({ error: (why || 'Sign-in did not finish.') + (code && !why ? ' GitHub said: ' + code + '.' : '') + ' Try again.' });
     }
     if (hash.indexOf('#signin=') !== 0) return Promise.resolve({});
     let payload = null;
